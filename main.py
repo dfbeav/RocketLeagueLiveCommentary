@@ -124,7 +124,7 @@ def handle_time(data: dict):
     previous_game_clock = state.GAME_CLOCK
 
     state.GAME_CLOCK = data["Game"]["TimeSeconds"]
-    print(f"Time: {state.GAME_CLOCK} seconds remaining")
+    # print(f"Time: {state.GAME_CLOCK} seconds remaining")
     
     if state.GAME_STARTED and state.GAME_CLOCK > 0:
         for milestone in milestones:
