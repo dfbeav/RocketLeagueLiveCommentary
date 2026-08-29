@@ -16,10 +16,10 @@ import queue
 import threading
 import requests
 import pygame
-from config import ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID_1, ELEVENLABS_VOICE_ID_2
+import config
 
 _HEADERS = {
-    "xi-api-key": ELEVENLABS_API_KEY,
+    "xi-api-key": config.ELEVENLABS_API_KEY,
     "Content-Type": "application/json",
 }
 
@@ -39,9 +39,7 @@ _ANNOUNCER_VOLUMES = {
     2: 0.6,
 }
 
-from state import (
-    GAME_STARTED,
-)
+import state
 
 # ── Audio queue ───────────────────────────────────────────────────────────────
 _audio_queue: queue.Queue[tuple[str, int, int] | None] = queue.Queue()
@@ -132,7 +130,7 @@ def _fetch_and_play(text: str, announcer: int):
     print(f"[TTS] Fetching and playing (Announcer {announcer})")
     try:
         body = {**_TTS_BODY, "text": text}
-        voice_id = ELEVENLABS_VOICE_ID_1 if announcer == 1 else ELEVENLABS_VOICE_ID_2
+        voice_id = config.ELEVENLABS_VOICE_ID_1 if announcer == 1 else config.ELEVENLABS_VOICE_ID_2
         tts_url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/stream"
 
         response = requests.post(tts_url, headers=_HEADERS, json=body, stream=True, timeout=10)
@@ -211,7 +209,7 @@ def speak(content_blocks, announcer: int):
             _generation += 1
             current_generation = _generation
 
-        if GAME_STARTED:
+        if state.GAME_STARTED:
             _clear_queue()
             print(f"[TTS] Announcer 1 priority — queue cleared (gen → {current_generation}).")
     else:

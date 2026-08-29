@@ -28,10 +28,16 @@ Real-time Rocket League commentary driven by the local Rocket League event feed,
 
 1. Run Rocket League
 
-2. Run the
+2. Start the commentary dashboard:
 ```bash
 python main.py
 ```
+
+The dashboard opens immediately and shows the current score, teams, match
+clock, and overtime status as events arrive. Use the announcer checkboxes to
+enable or disable either voice independently. Enter the ElevenLabs voice IDs
+for the play-by-play and color announcers, then select **Apply voice settings**
+to use them for subsequent commentary in the current session.
 
 ## Notes
 
