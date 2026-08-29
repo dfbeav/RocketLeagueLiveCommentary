@@ -42,7 +42,7 @@ _ANNOUNCER_VOLUMES = {
 import state
 
 # ── Audio queue ───────────────────────────────────────────────────────────────
-_audio_queue: queue.Queue[tuple[str, int, int] | None] = queue.Queue()
+_audio_queue: queue.Queue[tuple[str,str, int, int] | None] = queue.Queue()
 _worker_thread: threading.Thread | None = None
 _initialized = False
 _init_lock = threading.Lock()
@@ -124,6 +124,22 @@ def _clear_queue():
         except queue.Empty:
             break
 
+def _clear_all_non_goal_items_from_queue():
+    """Remove all non-goal items from the audio queue."""
+    temp_queue = queue.Queue()
+    while True:
+        try:
+            item = _audio_queue.get_nowait()
+            type, text, announcer, item_generation = item
+            if type == "GoalScored":
+                temp_queue.put(item)
+            _audio_queue.task_done()
+        except queue.Empty:
+            break
+
+    while not temp_queue.empty():
+        _audio_queue.put(temp_queue.get())
+
 
 def _fetch_and_play(text: str, announcer: int):
     """Fetch audio from ElevenLabs and play it via pygame."""
@@ -161,7 +177,7 @@ def _worker():
             # Shutdown signal.
             break
 
-        text, announcer, item_generation = item
+        type, text, announcer, item_generation = item
 
         # Check whether this item still belongs to the current generation
         # before spending time fetching + playing it.
@@ -169,7 +185,7 @@ def _worker():
             current_generation = _generation
 
         if item_generation < current_generation:
-            print(f"[TTS] Dropping stale item (gen {item_generation} < {current_generation}): {text!r}")
+            # print(f"[TTS] Dropping stale item (gen {item_generation} < {current_generation}): {text!r}")
             _audio_queue.task_done()
             continue
 
@@ -177,7 +193,7 @@ def _worker():
         _audio_queue.task_done()
 
 
-def speak(content_blocks, announcer: int):
+def speak(type, content_blocks, announcer: int):
     """
     Queue lines for TTS playback. Returns immediately — audio plays in the
     background.
@@ -212,13 +228,16 @@ def speak(content_blocks, announcer: int):
         if state.GAME_STARTED:
             _clear_queue()
             print(f"[TTS] Announcer 1 priority — queue cleared (gen → {current_generation}).")
+
+        if type == "GoalScored":
+            _clear_all_non_goal_items_from_queue()
     else:
         with _generation_lock:
             current_generation = _generation
 
     for text in texts:
         print(f"[TTS] Queuing (Announcer {announcer}): {text!r}")
-        _audio_queue.put((text, announcer, current_generation))
+        _audio_queue.put((type, text, announcer, current_generation))
 
 
 def set_volume(announcer: int, volume: float):
