@@ -248,9 +248,18 @@ async def handle_message(msg: dict):
 
         case "CrossbarHit":
             player = data['BallLastTouch']['Player']['Name']
-            print(f"Crossbar hit by player {player}")
-            if player is not None:
-                trigger_announcer(f"Crossbar hit by player {player}", 'one')
+            print(f"Crossbar hit by player {player} - Waiting to see if it results in a goal")
+            # Wait for a short duration to see if a goal is scored after the crossbar hit
+            CURRENT_BLUE_SCORE = SCORE_TEAM_0
+            CURRENT_ORANGE_SCORE = SCORE_TEAM_1
+
+            await asyncio.sleep(3)
+
+            GOAL_SCORED = (SCORE_TEAM_0 != CURRENT_BLUE_SCORE) or (SCORE_TEAM_1 != CURRENT_ORANGE_SCORE)
+
+            if not GOAL_SCORED:
+                if player is not None:
+                    trigger_announcer(f"Crossbar hit by player {player}", 'one')
 
 
         case "GoalReplayStart":
