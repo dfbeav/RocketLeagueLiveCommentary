@@ -241,6 +241,10 @@ async def handle_message(msg: dict):
             if "Goal" in event or event == "Shot" or event == "HatTrick":
                 return
 
+            if event == "Assist":
+                # Delay so that goal info makes it to TTS first
+                await asyncio.sleep(3)
+
             if event is not None:
                 print(f"Statfeed event: {data}")
                 trigger_announcer("StatfeedEvent", f"Statfeed event: {event} by player {player} for team {teamName}", 'one')
@@ -282,7 +286,7 @@ async def handle_message(msg: dict):
             trigger_comment = random.choice([True, False])
 
             if trigger_comment == True:
-                trigger_announcer("GoalReplayEnd", f"Short 2-4 word vague comment about the replay: 'That's a beautiful goal.' / 'That replay was incredible.' / 'Amazing shot there.'", 'two')
+                trigger_announcer("GoalReplayEnd", f"Short 2-4 word vague comment about the replay (always give context that you are referencing the replay): 'Amazing replay. That's a beautiful goal.' / 'That replay was incredible.' / 'What great footage. Amazing shot there.'", 'two')
 
             REPLAY_START_TIME = 0
             REPLAY_END_TIME = 0
