@@ -40,9 +40,8 @@ from state import (
     SCORE_TEAM_0,
     SCORE_TEAM_1,
     GAME_CLOCK,
-    GAME_STARTED,
+    GAME_PLAYING,
     IS_OVERTIME,
-    TOURNAMENT_BANTER_HAPPENED,
     REPLAY_START_TIME,
     REPLAY_END_TIME
 )
@@ -65,7 +64,6 @@ def trigger_announcer(type, message, announcersTriggered):
     if announcersTriggered not in ['one', 'two', 'both']:
         return
     
-
     if (announcersTriggered == 'one' or announcersTriggered == 'both') and ENABLE_ANNOUNCER_1:
         
         announcerMessage = announcer.agent.invoke(
@@ -76,7 +74,7 @@ def trigger_announcer(type, message, announcersTriggered):
 
         processedAnnouncerMessage = strip_erranwous_json(announcerMessage["messages"][-1].content)
 
-        print(f"Announcer 1:{processedAnnouncerMessage}")
+        print(f"Announcer 1: [{type}] - {processedAnnouncerMessage}")
         
         if ENABLE_AUDIO_GENERATION:
             tts.speak(type, processedAnnouncerMessage, 1)
@@ -92,7 +90,7 @@ def trigger_announcer(type, message, announcersTriggered):
             context=announcer.AnnouncerContext(announcer=2)
         )
         processedAnnouncerMessage = strip_erranwous_json(announcerMessage["messages"][-1].content)
-        print(f"Announcer 2:{processedAnnouncerMessage}")
+        print(f"Announcer 2: [{type}] - {processedAnnouncerMessage}")
         if ENABLE_AUDIO_GENERATION:
             tts.speak(type, processedAnnouncerMessage, 2)
 
@@ -138,28 +136,18 @@ def update_score(data: dict):
 
 
 def handle_time(data: dict):
-    global GAME_CLOCK, GAME_STARTED, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, TOURNAMENT_BANTER_HAPPENED
+    global GAME_CLOCK, GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1
     milestones = [240, 180, 120, 60, 30]
     previous_game_clock = GAME_CLOCK
 
     GAME_CLOCK = data["Game"]["TimeSeconds"]
-    # print(f"Time: {GAME_CLOCK} seconds remaining")
+    print(f"Time: {GAME_CLOCK} seconds remaining")
     
-    if GAME_STARTED and GAME_CLOCK > 0:
+    if GAME_PLAYING and GAME_CLOCK > 0:
         for milestone in milestones:
             if GAME_CLOCK == milestone:
                 trigger_announcer("info", f"{GAME_CLOCK} seconds remaining - Score: {SCORE_TEAM_0} to {SCORE_TEAM_1} - Summarize the match so far", 'both')
                 break
-    
-    else:
-        # This is a tournament countdown if the game has not started yet and the clock is counting down
-        if GAME_CLOCK >= 30 and GAME_CLOCK < previous_game_clock and not TOURNAMENT_BANTER_HAPPENED:
-            trigger_announcer("info", f"Tournament countdown: {GAME_CLOCK} till game start - Teams: {TEAM_0} and {TEAM_1}", 'one')
-            trigger_announcer("story", "Tell a funny story about a Rocket League tournament in your past.", 'two')
-            trigger_announcer("question", "React to the most recent comment with a question about their funny story.", 'one')
-            trigger_announcer("answer", "Answer the question in the previous comment.", 'two')
-            # #Only trigger the tournament banter once
-            TOURNAMENT_BANTER_HAPPENED = True
 
     # If it's the last 10 seconds of the game and the score is tied, trigger an announcer alert
     if GAME_CLOCK <= 10 and SCORE_TEAM_0 == SCORE_TEAM_1:
@@ -184,7 +172,7 @@ def set_teams(data: dict):
 
 
 async def handle_message(msg: dict):
-    global GAME_STARTED, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, REPLAY_START_TIME, IS_OVERTIME
+    global GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, REPLAY_START_TIME, IS_OVERTIME
     
     event = msg.get("Event")
 
@@ -203,11 +191,14 @@ async def handle_message(msg: dict):
 
 
         case "MatchInitialized":
-            GAME_STARTED = True
+            GAME_PLAYING = True
             trigger_announcer("MatchInitialized", f"New game starting - teams are {TEAM_0} and {TEAM_1}", 'both')
 
 
         case "GoalScored":
+            if not GAME_PLAYING:
+                return
+            
             scorer = data["Scorer"]["Name"]
             team = data["Scorer"]["TeamNum"]
             speed = data["GoalSpeed"]
@@ -219,6 +210,7 @@ async def handle_message(msg: dict):
 
             local_score_team_0 = SCORE_TEAM_0
             local_score_team_1 = SCORE_TEAM_1
+            remaining_time_announcement = f"Remaining time: {remaining_time} seconds" if remaining_time < 300 else None
 
             # Add one goal to whatever team scored (score state does not update until tick after the goal event)
             if team == 0:
@@ -227,10 +219,13 @@ async def handle_message(msg: dict):
                 local_score_team_1 += 1
 
             if scorer and team is not None:
-                trigger_announcer("GoalScored", f"Goal scored by {scorer} for team ({team}) - the score is now {local_score_team_0} to {local_score_team_1} - remaining time: {remaining_time} seconds", 'both')
+                trigger_announcer("GoalScored", f"Goal scored by {scorer} for team ({team}) - the score is now {local_score_team_0} to {local_score_team_1} - {remaining_time_announcement }", 'both')
 
 
         case "StatfeedEvent":
+            if not GAME_PLAYING:
+                return
+            
             event = data['EventName']
             player = data['MainTarget']['Name']
             team = data['MainTarget']['TeamNum']
@@ -246,11 +241,14 @@ async def handle_message(msg: dict):
                 await asyncio.sleep(3)
 
             if event is not None:
-                print(f"Statfeed event: {data}")
+                print(f"-------->>>> Statfeed event: {data}")
                 trigger_announcer("StatfeedEvent", f"Statfeed event: {event} by player {player} for team {teamName}", 'one')
 
 
         case "CrossbarHit":
+            if not GAME_PLAYING:
+                return
+            
             player = data['BallLastTouch']['Player']['Name']
             print(f"Crossbar hit by player {player} - Waiting to see if it results in a goal")
             # Wait for a short duration to see if a goal is scored after the crossbar hit
@@ -267,16 +265,22 @@ async def handle_message(msg: dict):
 
 
         case "GoalReplayStart":
+            if not GAME_PLAYING:
+                return
+            
             #save time to REPLAY_START_TIME 
             REPLAY_START_TIME = time.time()
 
 
         case "GoalReplayEnd":
+            if not GAME_PLAYING:
+                return
+            
             REPLAY_END_TIME = time.time()
 
             REPLAY_DURATION = REPLAY_END_TIME - REPLAY_START_TIME
 
-            print(f'Replay duration: {REPLAY_DURATION} seconds')
+            #print(f'Replay duration: {REPLAY_DURATION} seconds')
 
             # If REPLAY_DURATION is shorter than 5 seconds, skip the replay commentary
             if REPLAY_DURATION < 5:
@@ -307,11 +311,11 @@ async def handle_message(msg: dict):
                 trigger_announcer("Signoff", "Signoff and thank you for watching!", 'one')
 
             announcer.reset_match()
-            GAME_STARTED = False
+            GAME_PLAYING = False
 
 
         case _:
-            pass # print(f"[{event}]", data)
+            print(f"-------> Unhandled Event: [{event}]", data)
 
 
 async def main():

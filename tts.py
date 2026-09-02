@@ -40,7 +40,7 @@ _ANNOUNCER_VOLUMES = {
 }
 
 from state import (
-    GAME_STARTED,
+    GAME_PLAYING,
 )
 
 # ── Audio queue ───────────────────────────────────────────────────────────────
@@ -145,7 +145,7 @@ def _clear_all_non_goal_items_from_queue():
 
 def _fetch_and_play(text: str, announcer: int):
     """Fetch audio from ElevenLabs and play it via pygame."""
-    print(f"[TTS] Fetching and playing (Announcer {announcer})")
+    #print(f"[TTS] Fetching and playing (Announcer {announcer})")
     try:
         body = {**_TTS_BODY, "text": text}
         voice_id = ELEVENLABS_VOICE_ID_1 if announcer == 1 else ELEVENLABS_VOICE_ID_2
@@ -220,16 +220,16 @@ def speak(type, content_blocks, announcer: int):
 
     global _generation
 
-    print(f"🗣️ [TTS] New content blocks for Announcer {announcer}: {texts}")
+    #print(f"🗣️ [TTS] New content blocks for Announcer {announcer}: {texts}")
 
     if announcer == 1:
         with _generation_lock:
             _generation += 1
             current_generation = _generation
 
-        if GAME_STARTED:
+        if GAME_PLAYING:
             _clear_queue()
-            print(f"[TTS] Announcer 1 priority — queue cleared (gen → {current_generation}).")
+            #print(f"[TTS] Announcer 1 priority — queue cleared (gen → {current_generation}).")
 
         if type == "GoalScored":
             _clear_all_non_goal_items_from_queue()
@@ -238,7 +238,7 @@ def speak(type, content_blocks, announcer: int):
             current_generation = _generation
 
     for text in texts:
-        print(f"[TTS] Queuing (Announcer {announcer}): {text!r}")
+        #print(f"[TTS] Queuing (Announcer {announcer}): {text!r}")
         _audio_queue.put((type, text, announcer, current_generation))
 
 
