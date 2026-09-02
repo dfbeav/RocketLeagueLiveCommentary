@@ -46,6 +46,9 @@ from state import (
     REPLAY_END_TIME
 )
 
+# Assists always trigger before goals, therefore we maintain a queue to handle them in order.
+ASSIST_QUEUE = []
+
 def strip_erranwous_json(raw: str) -> str:
     # The announcer prompts instruct the model to reply as a JSON array,
     # e.g. ["Great goal!", "Orange is really struggling."]
@@ -218,8 +221,13 @@ async def handle_message(msg: dict):
             elif team == 1:
                 local_score_team_1 += 1
 
+            assist_mention = ""
+            if ASSIST_QUEUE:
+                assist_event, assist_player, assist_team, assist_teamName = ASSIST_QUEUE.pop(0)
+                assist_mention = f"assisted by {assist_player}"
+
             if scorer and team is not None:
-                trigger_announcer("GoalScored", f"Goal scored by {scorer} for team ({team}) - the score is now {local_score_team_0} to {local_score_team_1} - {remaining_time_announcement }", 'both')
+                trigger_announcer("GoalScored", f"Goal scored by {scorer} for team ({team}) - {assist_mention} - the score is now {local_score_team_0} to {local_score_team_1} - {remaining_time_announcement }", 'both')
 
 
         case "StatfeedEvent":
@@ -237,8 +245,9 @@ async def handle_message(msg: dict):
                 return
 
             if event == "Assist":
-                # Delay so that goal info makes it to TTS first
-                await asyncio.sleep(3)
+                # Delay so that goal info makes it to TTS first, add to queue
+                ASSIST_QUEUE.append((event, player, team, teamName))
+                return
 
             if event is not None:
                 print(f"-------->>>> Statfeed event: {data}")
@@ -249,19 +258,17 @@ async def handle_message(msg: dict):
             if not GAME_PLAYING:
                 return
             
-            player = data['BallLastTouch']['Player']['Name']
-            print(f"Crossbar hit by player {player} - Waiting to see if it results in a goal")
-            # Wait for a short duration to see if a goal is scored after the crossbar hit
-            CURRENT_BLUE_SCORE = SCORE_TEAM_0
-            CURRENT_ORANGE_SCORE = SCORE_TEAM_1
+            # player = data['BallLastTouch']['Player']['Name']
+            # print(f"Crossbar hit by player {player} - Waiting to see if it results in a goal")
+            # # Wait for a short duration to see if a goal is scored after the crossbar hit
+            # CURRENT_BLUE_SCORE = SCORE_TEAM_0
+            # CURRENT_ORANGE_SCORE = SCORE_TEAM_1
 
-            await asyncio.sleep(3)
+            # GOAL_SCORED = (SCORE_TEAM_0 != CURRENT_BLUE_SCORE) or (SCORE_TEAM_1 != CURRENT_ORANGE_SCORE)
 
-            GOAL_SCORED = (SCORE_TEAM_0 != CURRENT_BLUE_SCORE) or (SCORE_TEAM_1 != CURRENT_ORANGE_SCORE)
-
-            if not GOAL_SCORED:
-                if player is not None:
-                    trigger_announcer("CrossbarHit", f"Crossbar hit by player {player}", 'one')
+            # if not GOAL_SCORED:
+            #     if player is not None:
+            #         trigger_announcer("CrossbarHit", f"Crossbar hit by player {player}", 'one')
 
 
         case "GoalReplayStart":
@@ -289,8 +296,8 @@ async def handle_message(msg: dict):
             # Randomly decide whether to trigger a comment about the replay
             trigger_comment = random.choice([True, False])
 
-            if trigger_comment == True:
-                trigger_announcer("GoalReplayEnd", f"Short 2-4 word vague comment about the replay (always give context that you are referencing the replay): 'Amazing replay. That's a beautiful goal.' / 'That replay was incredible.' / 'What great footage. Amazing shot there.'", 'two')
+            #if trigger_comment == True:
+                #trigger_announcer("GoalReplayEnd", f"Short 2-4 word vague comment about the replay (always give context that you are referencing the replay): 'Amazing replay. That's a beautiful goal.' / 'That replay was incredible.' / 'What great footage. Amazing shot there.'", 'two')
 
             REPLAY_START_TIME = 0
             REPLAY_END_TIME = 0
@@ -312,6 +319,13 @@ async def handle_message(msg: dict):
 
             announcer.reset_match()
             GAME_PLAYING = False
+
+        case "MatchDestroyed":
+            if GAME_PLAYING:
+                print("Match destroyed.")
+                trigger_announcer("MatchDestroyed", "The game has suddenly ended. Thank everyone for joining and sign off.", 'one')
+                announcer.reset_match()
+                GAME_PLAYING = False
 
 
         case _:
