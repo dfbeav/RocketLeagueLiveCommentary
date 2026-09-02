@@ -26,12 +26,11 @@ _HEADERS = {
 _TTS_BODY = {
     "model_id": "eleven_turbo_v2",
     "voice_settings": {
-        "stability": 0.5,
-        "similarity_boost": 0.8,
-        "style": 0.7,
+        "stability": 0.4,
+        "similarity_boost": 0.5,
+        "style": 0.8,
         "use_speaker_boost": True,
     },
-    "optimize_streaming_latency": 1,
 }
 
 _ANNOUNCER_VOLUMES = {
