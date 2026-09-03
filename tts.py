@@ -278,7 +278,7 @@ def speak(type, content_blocks, announcer: int):
             _generation += 1
             current_generation = _generation
 
-        if state.GAME_STARTED:
+        if state.GAME_PLAYING:
             _clear_queue()
             #print(f"[TTS] Announcer 1 priority — queue cleared (gen → {current_generation}).")
 

@@ -70,7 +70,7 @@ def trigger_announcer(type, message, announcersTriggered):
     if announcersTriggered not in ['one', 'two', 'both']:
         return
 
-    TIME_AT_LAST_ANNOUNCEMENT = GAME_CLOCK
+    TIME_AT_LAST_ANNOUNCEMENT = state.GAME_CLOCK
     
     if (announcersTriggered == 'one' or announcersTriggered == 'both') and config.ENABLE_ANNOUNCER_1:
         
@@ -205,7 +205,7 @@ async def handle_message(msg: dict):
 
 
         case "MatchInitialized":
-            state.GAME_STARTED = True
+            state.GAME_PLAYING = True
             trigger_announcer("MatchInitialized", f"New game starting - teams are {state.TEAM_0} and {state.TEAM_1}", 'both')
 
 
@@ -218,6 +218,7 @@ async def handle_message(msg: dict):
             team = scorer_data.get("TeamNum")
             speed = data["GoalSpeed"]
             remaining_time = 300 - data["GoalTime"]
+            remaining_time_announcement = f"{remaining_time} seconds remaining"
 
             # The game can emit a placeholder GoalScored event before the
             # actual scorer is known.  It has no scorer name (even though
@@ -347,12 +348,14 @@ async def handle_message(msg: dict):
 
             announcer.reset_match()
             state.GAME_PLAYING = False
+            state.GAME_PLAYING = False
 
         case "MatchDestroyed":
             if state.GAME_PLAYING:
                 print("Match destroyed.")
                 trigger_announcer("MatchDestroyed", "The game has suddenly ended. Thank everyone for joining and sign off.", 'one')
                 announcer.reset_match()
+                state.GAME_PLAYING = False
                 state.GAME_PLAYING = False
 
 
