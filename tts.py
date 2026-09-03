@@ -4,7 +4,8 @@ Uses a background thread + queue so the main loop never blocks on audio.
 
 Announcer 1 has priority: when a call for Announcer 1 arrives, any pending
 items in the queue are discarded so the new lines play next (after whatever
-is currently mid-playback finishes).
+is currently mid-playback finishes). Goal calls additionally interrupt any
+audio that is already playing.
 
 Initialises pygame.mixer automatically on first use so callers don't need
 to call init() explicitly.
@@ -44,7 +45,9 @@ from state import (
 
 # ── Audio queue ───────────────────────────────────────────────────────────────
 _audio_queue: queue.Queue[tuple[str,str, int, int] | None] = queue.Queue()
+_goal_queue: queue.Queue[tuple[str, str, int, int] | None] = queue.Queue()
 _worker_thread: threading.Thread | None = None
+_goal_worker_thread: threading.Thread | None = None
 _initialized = False
 _init_lock = threading.Lock()
 
@@ -54,16 +57,19 @@ _init_lock = threading.Lock()
 # are silently dropped.
 _generation: int = 0
 _generation_lock = threading.Lock()
+_interruption_generation: int = 0
 
 
 def _ensure_init():
     """Initialise pygame mixer and start the worker thread if not already done."""
-    global _initialized, _worker_thread
+    global _initialized, _worker_thread, _goal_worker_thread
     with _init_lock:
         if not _initialized:
             pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
             _worker_thread = threading.Thread(target=_worker, daemon=True)
+            _goal_worker_thread = threading.Thread(target=_goal_worker, daemon=True)
             _worker_thread.start()
+            _goal_worker_thread.start()
             _initialized = True
             print("[TTS] Audio system ready.")
 
@@ -142,10 +148,30 @@ def _clear_all_non_goal_items_from_queue():
         _audio_queue.put(temp_queue.get())
 
 
-def _fetch_and_play(text: str, announcer: int):
+def interrupt_current_audio():
+    """Stop active playback and invalidate any older queued or fetched audio."""
+    _ensure_init()
+
+    global _generation, _interruption_generation
+    with _generation_lock:
+        _generation += 1
+        _interruption_generation += 1
+
+    pygame.mixer.stop()
+
+
+def _fetch_and_play(type: str, text: str, announcer: int, item_generation: int):
     """Fetch audio from ElevenLabs and play it via pygame."""
     #print(f"[TTS] Fetching and playing (Announcer {announcer})")
     try:
+        # An item displaced by an ordinary Announcer 1 priority update should
+        # not begin fetching. Once a fetch is underway, however, only an
+        # explicit interruption (such as a goal) should cancel it.
+        with _generation_lock:
+            if type != "GoalScored" and item_generation < _generation:
+                return
+            fetch_interruption_generation = _interruption_generation
+
         body = {**_TTS_BODY, "text": text}
         voice_id = ELEVENLABS_VOICE_ID_1 if announcer == 1 else ELEVENLABS_VOICE_ID_2
         tts_url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/stream"
@@ -158,6 +184,21 @@ def _fetch_and_play(text: str, announcer: int):
 
         sound = pygame.mixer.Sound(audio_buffer)
         sound.set_volume(_ANNOUNCER_VOLUMES.get(announcer, 1.0))
+
+        # A goal may have arrived while this audio was being fetched. Do not
+        # start stale audio after the goal has interrupted the previous call.
+        with _generation_lock:
+            if fetch_interruption_generation < _interruption_generation:
+                return
+
+        if type == "GoalScored":
+            # Goal audio is fetched on its own worker, so it can become ready
+            # while ordinary commentary is still playing. Interrupt only now,
+            # immediately before the ready goal clip takes over.
+            was_playing = pygame.mixer.get_busy()
+            interrupt_current_audio()
+            if was_playing:
+                pygame.time.wait(250)
 
         channel = sound.play()
 
@@ -190,8 +231,21 @@ def _worker():
             _audio_queue.task_done()
             continue
 
-        _fetch_and_play(text, announcer)
+        _fetch_and_play(type, text, announcer, item_generation)
         _audio_queue.task_done()
+
+
+def _goal_worker():
+    """Fetch goal clips independently so they can preempt active playback."""
+    while True:
+        item = _goal_queue.get()
+
+        if item is None:
+            break
+
+        type, text, announcer, item_generation = item
+        _fetch_and_play(type, text, announcer, item_generation)
+        _goal_queue.task_done()
 
 
 def speak(type, content_blocks, announcer: int):
@@ -238,7 +292,8 @@ def speak(type, content_blocks, announcer: int):
 
     for text in texts:
         #print(f"[TTS] Queuing (Announcer {announcer}): {text!r}")
-        _audio_queue.put((type, text, announcer, current_generation))
+        target_queue = _goal_queue if type == "GoalScored" else _audio_queue
+        target_queue.put((type, text, announcer, current_generation))
 
 
 def set_volume(announcer: int, volume: float):
@@ -248,6 +303,9 @@ def set_volume(announcer: int, volume: float):
 
 def shutdown():
     _audio_queue.put(None)
+    _goal_queue.put(None)
     if _worker_thread:
         _worker_thread.join(timeout=5)
+    if _goal_worker_thread:
+        _goal_worker_thread.join(timeout=5)
     pygame.mixer.quit()
