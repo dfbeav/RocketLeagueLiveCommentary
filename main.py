@@ -201,6 +201,11 @@ async def handle_message(msg: dict):
     match event:
 
         case "UpdateState":
+
+            # If the game is curently in progress, make sure GAME_PLAYING is True
+            if data["Game"]["TimeSeconds"] > 0:
+                GAME_PLAYING = True
+
             update_score(data)
             handle_time(data)
             set_teams(data)
@@ -216,11 +221,22 @@ async def handle_message(msg: dict):
         case "GoalScored":
             if not GAME_PLAYING:
                 return
-            
-            scorer = data["Scorer"]["Name"]
-            team = data["Scorer"]["TeamNum"]
+
+            scorer_data = data.get("Scorer") or {}
+            scorer = scorer_data.get("Name")
+            team = scorer_data.get("TeamNum")
             speed = data["GoalSpeed"]
             remaining_time = 300 - data["GoalTime"]
+
+            # The game can emit a placeholder GoalScored event before the
+            # actual scorer is known.  It has no scorer name (even though
+            # BallLastTouch may name the player), so it is not a real goal
+            # announcement and must be completely ignored.
+            if not isinstance(scorer, str) or not scorer.strip():
+                print(f"Ignored placeholder goal scored event")
+                return
+
+            scorer = scorer.strip()
 
             print(f"⚽ GOAL by {scorer} ({team}) at {speed:.1f} UU/s!")
             print(f"Speed: {speed:.1f}")
