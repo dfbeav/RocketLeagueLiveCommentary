@@ -49,6 +49,10 @@ from state import (
 # Assists always trigger before goals, therefore we maintain a queue to handle them in order.
 ASSIST_QUEUE = []
 
+TIME_AT_LAST_ANNOUNCEMENT = 300
+MAX_INTERVAL_BETWEEN_ANNOUNCEMENTS = 12
+ENABLE_BALL_HIT_EVENT = False
+
 def strip_erranwous_json(raw: str) -> str:
     # The announcer prompts instruct the model to reply as a JSON array,
     # e.g. ["Great goal!", "Orange is really struggling."]
@@ -64,8 +68,12 @@ def strip_erranwous_json(raw: str) -> str:
 
 def trigger_announcer(type, message, announcersTriggered):
 
+    global TIME_AT_LAST_ANNOUNCEMENT
+
     if announcersTriggered not in ['one', 'two', 'both']:
         return
+
+    TIME_AT_LAST_ANNOUNCEMENT = GAME_CLOCK
     
     if (announcersTriggered == 'one' or announcersTriggered == 'both') and ENABLE_ANNOUNCER_1:
         
@@ -139,12 +147,19 @@ def update_score(data: dict):
 
 
 def handle_time(data: dict):
-    global GAME_CLOCK, GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1
+    global GAME_CLOCK, GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, ENABLE_BALL_HIT_EVENT
     milestones = [240, 180, 120, 60, 30]
     previous_game_clock = GAME_CLOCK
 
+    global TIME_AT_LAST_ANNOUNCEMENT
+
     GAME_CLOCK = data["Game"]["TimeSeconds"]
     print(f"Time: {GAME_CLOCK} seconds remaining")
+
+    # if it's been a while since the last announcemnt, allow for a BallHit event
+    TIME_SINCE_LAST_ANNOUNCEMENT = TIME_AT_LAST_ANNOUNCEMENT - GAME_CLOCK
+    if TIME_SINCE_LAST_ANNOUNCEMENT >= MAX_INTERVAL_BETWEEN_ANNOUNCEMENTS:
+        ENABLE_BALL_HIT_EVENT = True
     
     if GAME_PLAYING and GAME_CLOCK > 0:
         for milestone in milestones:
@@ -175,7 +190,7 @@ def set_teams(data: dict):
 
 
 async def handle_message(msg: dict):
-    global GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, REPLAY_START_TIME, IS_OVERTIME
+    global GAME_PLAYING, TEAM_0, TEAM_1, SCORE_TEAM_0, SCORE_TEAM_1, REPLAY_START_TIME, IS_OVERTIME, ENABLE_BALL_HIT_EVENT
     
     event = msg.get("Event")
 
@@ -253,6 +268,16 @@ async def handle_message(msg: dict):
                 print(f"-------->>>> Statfeed event: {data}")
                 trigger_announcer("StatfeedEvent", f"Statfeed event: {event} by player {player} for team {teamName}", 'one')
 
+        case "BallHit":
+            if not GAME_PLAYING:
+                return
+
+            player = data['Players'][0]['Name']
+
+            if ENABLE_BALL_HIT_EVENT:
+                trigger_announcer("BallHit", f"Ball hit by player {player}", 'one')
+                trigger_announcer("BallHit", f"Say something funny about the game", 'two')
+                ENABLE_BALL_HIT_EVENT = False
 
         case "CrossbarHit":
             if not GAME_PLAYING:
