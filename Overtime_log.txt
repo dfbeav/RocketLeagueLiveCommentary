@@ -1,0 +1,119 @@
+Time: 11 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 10, 'bOvertime': False}
+Time: 10 seconds remaining
+Announcer 1: [alert] - ["Oh man, we're down to the final seconds and it's anybody's game!", "This is gonna be insane!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 9, 'bOvertime': False}
+Time: 9 seconds remaining
+Announcer 1: [alert] - ["Come on, somebody score!", "We're literally seconds away from overtime!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 8, 'bOvertime': False}
+Time: 8 seconds remaining
+Announcer 1: [alert] - ["This is it, final seconds!", "Overtime awaits!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 7, 'bOvertime': False}
+Time: 7 seconds remaining
+Announcer 1: [alert] - ["Tick tock, tick tock!", "One final play before we go to overtime!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 6, 'bOvertime': False}
+Time: 6 seconds remaining
+Announcer 1: [alert] - ["Here we go, last chance!", "This could be it!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 5, 'bOvertime': False}
+Time: 5 seconds remaining
+Announcer 1: [alert] - ["And time!", "We're headed to overtime, folks!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 4, 'bOvertime': False}
+Time: 4 seconds remaining
+Announcer 1: [alert] - ["That's overtime!", "Sudden death is live, anything can happen now!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 3, 'bOvertime': False}
+Time: 3 seconds remaining
+Announcer 1: [alert] - ["We're in overtime!", "One goal wins it all!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 2, 'bOvertime': False}
+Time: 2 seconds remaining
+Announcer 1: [alert] - ["Welcome to overtime!", "First goal takes the trophy!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 1, 'bOvertime': False}
+Time: 1 seconds remaining
+Announcer 1: [alert] - ["The clock's expired!", "Both teams are battling for that golden goal!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 0, 'bOvertime': False}
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["Overtime is here!", "Tension is through the roof!"]
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["And we're live in overtime!", "One strike decides everything!"]
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["Sudden death is on!", "Who's got the nerves for this?"]
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["We're in sudden death now!", "Every touch matters!"]
+-------> Unhandled Event: [RoundStarted] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2'}
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["Overtime's underway!", "The pressure's absolutely crushing!"]
+Time: 0 seconds remaining
+Announcer 1: [alert] - ["This is it, final moment!", "Victory or heartbreak!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 1, 'bOvertime': True}
+Time: 1 seconds remaining
+Announcer 1: [alert] - ["Overtime is locked in!", "Who's gonna crack first?"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 2, 'bOvertime': True}
+Time: 2 seconds remaining
+Announcer 1: [alert] - ["Clock's hit zero!", "Both teams are locked and loaded!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 3, 'bOvertime': True}
+Time: 3 seconds remaining
+Announcer 1: [alert] - ["And there it is, overtime begins!", "Anything goes now!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 4, 'bOvertime': True}
+Time: 4 seconds remaining
+Announcer 1: [alert] - ["We're officially in overtime!", "One goal ends this madness!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 5, 'bOvertime': True}
+Time: 5 seconds remaining
+Announcer 1: [alert] - ["Overtime is live!", "The stakes couldn't be higher!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 6, 'bOvertime': True}
+Time: 6 seconds remaining
+Announcer 1: [alert] - ["Time's up, we're in sudden death!", "Here comes the final play!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 7, 'bOvertime': True}
+Time: 7 seconds remaining
+Announcer 1: [alert] - ["Overtime baby!", "Everything on the line right now!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 8, 'bOvertime': True}
+Time: 8 seconds remaining
+Announcer 1: [alert] - ["And we're into overtime!", "One moment away from glory!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 9, 'bOvertime': True}
+Time: 9 seconds remaining
+Announcer 1: [alert] - ["We've hit overtime!", "The pressure is absolutely insane!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 10, 'bOvertime': True}
+Time: 10 seconds remaining
+Announcer 1: [alert] - ["Overtime is go!", "Both teams are ready to rumble!"]
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 11, 'bOvertime': True}
+Time: 11 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 12, 'bOvertime': True}
+Time: 12 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 13, 'bOvertime': True}
+Time: 13 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 14, 'bOvertime': True}
+Time: 14 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 15, 'bOvertime': True}
+-------->>>> Statfeed event: {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'EventName': 'Demolish', 'Type': 'Demolition', 'MainTarget': {'Name': 'AquaticRodent', 'Shortcut': 1, 'TeamNum': 0}, 'SecondaryTarget': {'Name': 'Squall', 'Shortcut': 6, 'TeamNum': 1}}
+Announcer 1: [StatfeedEvent] - ["AquaticRodent strikes in overtime!", "Blue's playing aggressive!"]
+Time: 15 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 16, 'bOvertime': True}
+Time: 16 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 17, 'bOvertime': True}
+Time: 17 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 18, 'bOvertime': True}
+Time: 18 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 19, 'bOvertime': True}
+Time: 19 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 20, 'bOvertime': True}
+Time: 20 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 21, 'bOvertime': True}
+Time: 21 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 22, 'bOvertime': True}
+Time: 22 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 23, 'bOvertime': True}
+Time: 23 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 24, 'bOvertime': True}
+Time: 24 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 25, 'bOvertime': True}
+Time: 25 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 26, 'bOvertime': True}
+Time: 26 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 27, 'bOvertime': True}
+Time: 27 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 28, 'bOvertime': True}
+Time: 28 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 29, 'bOvertime': True}
+Time: 29 seconds remaining
+-------> Unhandled Event: [ClockUpdatedSeconds] {'MatchGuid': '4861439A11F1A738889BD8A7F4BC8AE2', 'TimeSeconds': 30, 'bOvertime': True}
+Time: 30 seconds remaining
+Announcer 1: [info] - ["Thirty seconds in overtime and we're still tied two to two!", "Both teams are leaving everything on the field!"]
+Announcer 2: [info] - ["That's right, and honestly my heart's beating faster than a hummingbird on espresso right now!"]
