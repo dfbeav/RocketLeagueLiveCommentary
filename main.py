@@ -149,7 +149,7 @@ def handle_time(data: dict):
     global TIME_AT_LAST_ANNOUNCEMENT
 
     state.GAME_CLOCK = data["Game"]["TimeSeconds"]
-    print(f"Time: {state.GAME_CLOCK} seconds remaining")
+    # print(f"Time: {state.GAME_CLOCK} seconds remaining")
 
     # if it's been a while since the last announcemnt, allow for a BallHit event
     TIME_SINCE_LAST_ANNOUNCEMENT = TIME_AT_LAST_ANNOUNCEMENT - state.GAME_CLOCK
@@ -183,6 +183,7 @@ def set_teams(data: dict):
 
 
 async def handle_message(msg: dict):
+    global ENABLE_BALL_HIT_EVENT
     event = msg.get("Event")
 
     data = msg.get("Data", {})
@@ -193,8 +194,10 @@ async def handle_message(msg: dict):
 
         case "UpdateState":
 
-            # If the game is curently in progress, make sure GAME_PLAYING is True
-            if data["Game"]["TimeSeconds"] > 0:
+            #print(f"UpdateState: {data}")
+
+            # If the game is curently in progress, make sure GAME_PLAYING is True (uses ball touched to determine if the game is in progress - that's the only differentiating factor between pregame countdown and an in-progress game clock countdown)
+            if data["Game"]["TimeSeconds"] > 0 and data["Game"]["Ball"]["TeamNum"] != 255:
                 state.GAME_PLAYING = True
 
             update_score(data)
@@ -358,9 +361,12 @@ async def handle_message(msg: dict):
                 state.GAME_PLAYING = False
                 state.GAME_PLAYING = False
 
+        case "PodiumStart":
+            return
 
         case _:
-            print(f"-------> Unhandled Event: [{event}]", data)
+            if event != "ClockUpdatedSeconds":
+                print(f"-------> Unhandled Event: [{event}]", data)
 
 
 async def main(status_callback=None):
