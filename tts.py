@@ -25,18 +25,16 @@ _HEADERS = {
 }
 
 _TTS_BODY = {
-    "model_id": "eleven_turbo_v2",
+    "model_id": "eleven_v4_turbo",
     "voice_settings": {
-        "stability": 0.4,
+        "stability": 0.5,
         "similarity_boost": 0.5,
-        "style": 0.8,
-        "use_speaker_boost": True,
     },
 }
 
 _ANNOUNCER_VOLUMES = {
     1: 1.0,
-    2: 0.6,
+    2: 0.75,
 }
 
 import state
